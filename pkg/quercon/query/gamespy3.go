@@ -104,13 +104,12 @@ func parseGameSpy3Challenge(response []byte) ([]byte, error) {
 		return make([]byte, 4), nil
 	}
 
-	challengeNum, err := strconv.ParseInt(challengeStr, 10, 64)
+	challengeNum, err := strconv.ParseUint(challengeStr, 10, 32)
 	if err != nil {
 		return nil, errors.Wrap(err, "failed to parse challenge number")
 	}
 
 	challenge := make([]byte, 4)
-	// #nosec G115 - challengeNum is from server response, overflow is acceptable
 	binary.BigEndian.PutUint32(challenge, uint32(challengeNum))
 
 	return challenge, nil
