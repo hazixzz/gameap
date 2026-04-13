@@ -94,7 +94,7 @@ func (c *Connection) connect(ctx context.Context) error {
 		RootCAs:            serverCertPool,
 		Certificates:       certificates,
 		InsecureSkipVerify: true, //nolint:gosec
-		MinVersion:         tls.VersionTLS10,
+		MinVersion:         tls.VersionTLS12,
 		MaxVersion:         tls.VersionTLS13,
 	}
 
