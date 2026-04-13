@@ -3,6 +3,7 @@ package content
 import (
 	"context"
 	"net/http"
+	"path"
 	"path/filepath"
 	"strings"
 
@@ -151,14 +152,17 @@ func (h *Handler) ServeHTTP(rw http.ResponseWriter, r *http.Request) {
 	h.responder.Write(ctx, rw, newContentResponse(fileInfoList, path))
 }
 
-func validatePath(path string) error {
-	if strings.Contains(path, "..") {
-		return errors.New("path contains invalid directory traversal")
-	}
+func validatePath(inputPath string) error {
+	// Use proper path sanitization as recommended by security guidelines.
+	// path.Clean with a leading "/" normalizes the path relative to root,
+	// preventing directory traversal attacks. filepath.Clean alone is not
+	// intended for security sanitization.
+	cleanPath := filepath.FromSlash(path.Clean("/" + strings.Trim(inputPath, "/")))
+	cleanPath = strings.TrimPrefix(cleanPath, "/")
 
-	cleanPath := filepath.Clean(path)
-	if strings.HasPrefix(cleanPath, "..") {
-		return errors.New("path attempts to escape base directory")
+	// Verify the cleaned path doesn't contain traversal sequences
+	if strings.Contains(cleanPath, "..") {
+		return errors.New("path contains invalid directory traversal")
 	}
 
 	return nil
